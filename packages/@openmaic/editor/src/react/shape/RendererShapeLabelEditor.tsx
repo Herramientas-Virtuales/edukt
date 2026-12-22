@@ -26,7 +26,7 @@ function shapeText(element: PPTShapeElement): ShapeText {
     element.text ?? {
       content: '',
       align: 'middle',
-      defaultFontName: 'Microsoft YaHei',
+      defaultFontName: 'Inter',
       defaultColor: '#333333',
     }
   );

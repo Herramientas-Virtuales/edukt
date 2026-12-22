@@ -1,4 +1,4 @@
-import { supportedLocales } from './locales';
+import { enabledLocales as supportedLocales } from './locales';
 import { defaultLocale, type Locale } from './types';
 
 /**

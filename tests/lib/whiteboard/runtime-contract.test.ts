@@ -511,7 +511,7 @@ describe('whiteboard RuntimeStore payload contract', () => {
     const normalized = normalizeAndValidateLegacyWhiteboard(raw);
     expect(normalized.elements[0]).toMatchObject({
       content: '',
-      defaultFontName: 'Microsoft YaHei',
+      defaultFontName: 'Inter',
       defaultColor: '#333333',
     });
   });

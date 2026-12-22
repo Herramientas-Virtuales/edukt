@@ -36,7 +36,7 @@ export async function renderReportShareImage(
   const printedDestination = destination ? reportShareDisplayUrl(destination) : '';
   const background = campaign?.backgrounds[theme];
   const [logo, qr, artwork] = await Promise.all([
-    loadImage('/openmaic-share-logo.png'),
+    loadImage('/edukt-share-logo.png'),
     destination ? qrPngDataUrl(destination).then(loadImage) : null,
     background ? loadImage(background) : null,
   ]);
@@ -82,7 +82,7 @@ export async function renderReportShareImage(
   if (!ctx) throw new Error('Image canvas unavailable');
   const ink = dark ? '#f5f2ff' : '#211c38';
   const muted = dark ? '#c3bbdc' : '#625b77';
-  const accent = dark ? '#c3a5ff' : '#722ed1';
+  const accent = dark ? '#93b5f6' : '#245fe8';
   const gradient = ctx.createLinearGradient(0, 0, width, height);
   gradient.addColorStop(0, dark ? '#181125' : '#faf7ff');
   gradient.addColorStop(1, dark ? '#30204d' : '#e9dfff');
@@ -192,13 +192,15 @@ export async function renderReportShareImage(
     );
   }
   // Use the supplied official wordmark intact; no platform-font imitation.
-  ctx.drawImage(logo, 64, 56, 344, 344 * (logo.naturalHeight / logo.naturalWidth));
+  // Fixed height (the slot the original 1080x236 wordmark filled); width follows the asset.
+  const logoHeight = 75;
+  ctx.drawImage(logo, 64, 56, logoHeight * (logo.naturalWidth / logo.naturalHeight), logoHeight);
   // A compact party-popper illustration uses vectors instead of emoji fonts.
   ctx.save();
   ctx.translate(1030, 92);
   ctx.rotate(-0.2);
   const cone = ctx.createLinearGradient(-40, 40, 28, -18);
-  cone.addColorStop(0, dark ? '#8e60da' : '#722ed1');
+  cone.addColorStop(0, dark ? '#4d7ff0' : '#245fe8');
   cone.addColorStop(1, dark ? '#d3b7ff' : '#c6a0f0');
   ctx.fillStyle = cone;
   ctx.beginPath();
@@ -243,7 +245,7 @@ export async function renderReportShareImage(
   const bodyWidth = width - 2 * margin;
   const rtl = direction === 'rtl';
   const panel = dark ? '#ffffff0c' : '#ffffffa8';
-  const tint = dark ? '#c3a5ff12' : '#722ed10a';
+  const tint = dark ? '#93b5f612' : '#245fe80a';
   const rule = dark ? '#ffffff16' : '#211c3812';
   const resultsY = destination ? 1108 : 1360;
   const sections: { height: number; draw: (top: number) => void }[] = [];
@@ -396,7 +398,7 @@ export async function renderReportShareImage(
         const y = top + 42;
         box(margin, y, bodyWidth, h, tint, 20);
         const centerY = y + 36;
-        ctx.strokeStyle = dark ? '#c3a5ff30' : '#722ed12c';
+        ctx.strokeStyle = dark ? '#93b5f630' : '#245fe82c';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(margin + w / 2, centerY);
@@ -518,7 +520,7 @@ export async function renderReportShareImage(
       : []),
   ];
   if (receipts.length) {
-    box(64, resultsY, width - 128, 76, dark ? '#c3a5ff12' : '#722ed10a', 20);
+    box(64, resultsY, width - 128, 76, dark ? '#93b5f612' : '#245fe80a', 20);
     const cellWidth = (width - 128) / receipts.length;
     receipts.forEach((receipt, i) => {
       paragraph(

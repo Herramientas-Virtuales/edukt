@@ -8,7 +8,7 @@ vi.mock('@/app/classic-home', () => ({
   ClassicHomePage: () => null,
 }));
 
-import HomePage from '@/app/page';
+import HomePage from '@/app/app/page';
 import { ClassicHomePage } from '@/app/classic-home';
 import { WorkspaceEntry } from '@/components/workbench/WorkspaceEntry';
 

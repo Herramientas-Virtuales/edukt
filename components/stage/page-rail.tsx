@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import { APP_HOME_HREF } from '@/lib/brand/routes';
 import { useReducedMotion } from 'motion/react';
 import { ChevronRight, PanelLeftClose } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -182,11 +183,15 @@ export function PageRail({
           {inWorkbenchPanel || isDesktop ? null : (
             <button
               type="button"
-              onClick={() => router.push('/')}
+              onClick={() => router.push(APP_HOME_HREF)}
               title={t('generation.backToHome')}
               className="-mx-1.5 -my-1 flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1 transition-all duration-150 hover:bg-gray-100/80 active:scale-[0.97] dark:hover:bg-gray-800/60"
             >
-              <img src={brand.logoSrc} alt={brand.productName} className="h-6 w-auto" />
+              <img
+                src={brand.logoSrc}
+                alt={brand.productName}
+                className="h-6 w-auto dark:invert dark:hue-rotate-180 dark:brightness-110"
+              />
             </button>
           )}
           <button

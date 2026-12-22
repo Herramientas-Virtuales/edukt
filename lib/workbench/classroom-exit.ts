@@ -1,4 +1,9 @@
-export type ClassroomExitDecision = { readonly kind: 'push'; readonly href: '/workspace' | '/' };
+import { APP_HOME_HREF } from '@/lib/brand/routes';
+
+export type ClassroomExitDecision = {
+  readonly kind: 'push';
+  readonly href: '/workspace' | typeof APP_HOME_HREF;
+};
 
 interface ClassroomExitContext {
   readonly searchParams: Pick<URLSearchParams, 'get'>;
@@ -33,9 +38,9 @@ export function resolveClassroomExit({
   // return contract. Browser history still contains the Pro workspace, so
   // without this rule the home arrow would contradict the workspace link.
   if (searchParams.get('returnTo') === 'home') {
-    return { kind: 'push', href: '/' };
+    return { kind: 'push', href: APP_HOME_HREF };
   }
-  return { kind: 'push', href: '/' };
+  return { kind: 'push', href: APP_HOME_HREF };
 }
 
 /** An explicit host route takes precedence over the default URL contract. */

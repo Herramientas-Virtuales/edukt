@@ -152,6 +152,13 @@ const SHIPPED: readonly (readonly [
     '82f0e38e650d3c51fd99ce8c24dab05b499cf30040f67ade7672dec064af104a',
   ],
   [
+    'folder-appearance',
+    1,
+    'baseline',
+    false,
+    '90d7b721a8a684d66902a3fddf0fb2c7a8be2065ba5bc256aa5b9e52e00db7e3',
+  ],
+  [
     'owner-agents',
     1,
     'baseline',

@@ -28,7 +28,7 @@ vi.mock('@/app/classic-home', () => ({
 
 import { NextRequest } from 'next/server';
 import type { ReactElement } from 'react';
-import HomePage from '@/app/page';
+import HomePage from '@/app/app/page';
 import { ClassicHomePage } from '@/app/classic-home';
 import { WorkspaceEntry } from '@/components/workbench/WorkspaceEntry';
 import WorkbenchNewCompatibilityPage from '@/app/workbench/new/page';
@@ -43,8 +43,8 @@ describe('workbench entry routes', () => {
   });
 
   it('redirects the workspace home instead of rendering a broken shell when disabled', () => {
-    expect(() => WorkspacePage()).toThrow('redirect:/');
-    expect(navigation.redirect).toHaveBeenCalledWith('/');
+    expect(() => WorkspacePage()).toThrow('redirect:/app');
+    expect(navigation.redirect).toHaveBeenCalledWith('/app');
   });
 
   it('blocks legacy workbench links at the gateway but leaves the workspace redirect to the page', async () => {

@@ -38,7 +38,7 @@ import {
 } from 'lucide-react';
 import { useI18n } from '@/lib/hooks/use-i18n';
 import { useTheme } from '@/lib/hooks/use-theme';
-import { supportedLocales } from '@/lib/i18n';
+import { enabledLocales } from '@/lib/i18n';
 import {
   useWorkbenchShellExtensions,
   type WorkbenchShellIcon,
@@ -260,7 +260,7 @@ export function WorkspaceSearchPalette({
           run: () => setTheme(value),
         }),
       ),
-      ...supportedLocales.map(
+      ...enabledLocales.map(
         (entry): PaletteAction => ({
           id: `language-${entry.code}`,
           label: t('workspace.search.languageAction', { name: entry.label }),

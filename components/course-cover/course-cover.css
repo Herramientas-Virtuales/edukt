@@ -1,0 +1,80 @@
+/* edukt course cover standard — see course-cover.tsx. */
+.course-cover {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  color: #102440;
+}
+
+/* Inside the safe zone, clear of the mark in the bottom-right corner. */
+.course-cover-motif {
+  position: absolute;
+  top: 6cqw;
+  right: 6cqw;
+  width: 34%;
+  height: calc(100% - 20cqw);
+}
+
+.course-cover-body {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 6cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.course-cover-head {
+  max-width: 60%;
+  display: flex;
+  flex-direction: column;
+  gap: 2.4cqw;
+}
+
+.course-cover-category {
+  font-size: 2.6cqw;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cc-ink);
+}
+
+.course-cover-title {
+  font-size: 6.4cqw;
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #102440;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.course-cover-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.course-cover-meta {
+  font-size: 2.5cqw;
+  font-weight: 600;
+  color: var(--cc-ink);
+}
+
+.course-cover-mark {
+  width: 6.5cqw;
+  height: 6.5cqw;
+}
+
+/* Below ~200px wide the data line stops being legible: drop it. */
+@container (max-width: 200px) {
+  .course-cover-meta {
+    display: none;
+  }
+}

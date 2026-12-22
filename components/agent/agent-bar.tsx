@@ -821,6 +821,8 @@ export function AgentBar() {
               'group flex items-center gap-2 cursor-pointer rounded-full px-2.5 py-2 transition-all w-full',
               'border border-border/50 text-muted-foreground/70 hover:text-foreground hover:bg-muted/60',
             )}
+            aria-label={open ? t('agentBar.expandedTitle') : t('agentBar.readyToLearn')}
+            aria-expanded={open}
             onClick={() => setOpen(!open)}
           >
             <span className="text-xs text-muted-foreground/60 group-hover:text-muted-foreground transition-colors hidden sm:block font-medium flex-1 text-left truncate">

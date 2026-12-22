@@ -8,9 +8,9 @@ test.describe('phone settings horizontal navigation', () => {
   for (const direction of ['ltr', 'rtl'] as const) {
     test(`allows horizontal swipes with vertical drift (${direction})`, async ({ page }) => {
       await page.addInitScript(() => localStorage.setItem('locale', 'en-US'));
-      await page.goto('/');
-      await page.getByTestId('home-options-open').click();
-      await page.getByRole('button', { name: 'All settings', exact: true }).click();
+      await page.goto('/app');
+      await page.getByTestId('home-nav-menu-button').click();
+      await page.getByTestId('home-nav-menu').getByRole('button', { name: 'Settings' }).click();
       const nav = page.getByTestId('settings-nav-general').locator('..');
       await page.evaluate((dir) => {
         document.documentElement.dir = dir;

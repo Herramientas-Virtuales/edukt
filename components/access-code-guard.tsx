@@ -1,7 +1,9 @@
 'use client';
 
 import { Fragment, createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { AccessCodeModal } from '@/components/access-code-modal';
+import { LANDING_HREF } from '@/lib/brand/routes';
 import { importLegacyModelSettings } from '@/components/model-settings-init';
 import { modelSettingsClient } from '@/lib/model-settings/client';
 import { reloadAgentRegistry } from '@/lib/orchestration/registry/store';
@@ -54,7 +56,9 @@ export function AccessCodeGuard({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const needsAuth = !status.loading && status.enabled && !status.authenticated;
+  // The public landing calls no API, so it never owes an access code.
+  const isLanding = usePathname() === LANDING_HREF;
+  const needsAuth = !isLanding && !status.loading && status.enabled && !status.authenticated;
   const gateOpen = !status.loading && !needsAuth;
 
   return (

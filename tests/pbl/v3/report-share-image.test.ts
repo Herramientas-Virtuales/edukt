@@ -139,7 +139,7 @@ it.each(['light', 'dark'] as const)(
     const prose = drawn.filter((item) => /[\u0600-\u06ff]/u.test(item.value));
     expect(prose.length).toBeGreaterThan(5);
     expect(prose.every((item) => item.direction === 'rtl' && item.align === 'right')).toBe(true);
-    expect(assets).toContain('/openmaic-share-logo.png');
+    expect(assets).toContain('/edukt-share-logo.png');
     expect(qr).toHaveBeenCalledWith(reportShareCampaign.url);
     expect(assets).toContain('qr-image');
     for (const value of [reportShareCampaign.url]) {
@@ -267,7 +267,7 @@ it.each(['', 'not a URL', 'javascript:alert(1)', 'https://user:password@course.e
     const { drawn, assets } = syntheticCanvas();
     const image = await renderReportShareImage(content, 'light', translate, 'ar-SA');
     expect(image.size).toBeGreaterThan(0);
-    expect(assets).toEqual(['/openmaic-share-logo.png']);
+    expect(assets).toEqual(['/edukt-share-logo.png']);
     expect(qr).not.toHaveBeenCalled();
     const text = drawn.map((item) => item.value).join(' ');
     expect(text).not.toContain(ar.pblV3.share.invite);
@@ -287,7 +287,7 @@ it.each(['light', 'dark'] as const)(
     expect(personal.campaign).toBeNull();
     const image = await renderReportShareImage(personal, theme, translate, 'ar-SA');
     expect(image.size).toBeGreaterThan(0);
-    expect(assets).toEqual(['/openmaic-share-logo.png']);
+    expect(assets).toEqual(['/edukt-share-logo.png']);
     expect(qr).not.toHaveBeenCalled();
     const text = drawn.map((item) => item.value).join(' ');
     expect(text).toContain(project.title);

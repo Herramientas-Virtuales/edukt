@@ -377,6 +377,7 @@ export async function fullClaimScenario(h: ClaimHarness): Promise<void> {
     status: 'claimed',
     moved: {
       'document-folders': 2,
+      'folder-appearance': 0,
       courses: 2,
       'owner-materials': 1,
       'agent-sessions': 1,

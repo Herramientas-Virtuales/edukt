@@ -27,3 +27,12 @@ export const supportedLocales = [
   { code: 'vi-VN', label: 'Tiếng Việt', shortLabel: 'VI' },
   { code: 'de-DE', label: 'Deutsch', shortLabel: 'DE' },
 ] as const satisfies readonly LocaleEntry[];
+
+/**
+ * edukt: the locales offered to users. The others keep their translations
+ * (and their place in the `Locale` type) but are hidden from the language
+ * picker and never chosen from a cookie or the browser's language.
+ */
+export const enabledLocaleCodes: readonly string[] = ['es-MX', 'en-US'];
+
+export const enabledLocales = supportedLocales.filter((l) => enabledLocaleCodes.includes(l.code));

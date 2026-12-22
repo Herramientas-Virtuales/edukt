@@ -20,6 +20,7 @@ import { ensureLegacyClassroomImportSchema } from '@/lib/persistence/legacy-clas
 import { ensureOwnerMaterialSchema } from '@/lib/persistence/owner-materials';
 import { fenceOwnerWrite } from '@/lib/persistence/owner-merges';
 import { withSchemaBootstrapLock } from '@/lib/persistence/schema-bootstrap-lock';
+import { ensureFolderAppearanceSchema } from '@/lib/persistence/folder-appearance';
 import { ensureWorkspaceModelConfigSchema } from '@/lib/persistence/workspace-model-config';
 import { ensureStageMetaSchema } from '@/lib/persistence/stage-meta';
 import { APP_RUNTIME_PAYLOAD_VALIDATORS } from '@/lib/runtime/payload-validators';
@@ -103,6 +104,7 @@ async function createServerPersistenceProvider(
       await ensurePBLStudySchema(locked);
       await ensureLegacyClassroomImportSchema(locked);
       await ensureWorkspaceModelConfigSchema(locked);
+      await ensureFolderAppearanceSchema(locked);
       await ensureOwnerAgentSchema(locked);
     });
     const withTransaction = nodePostgresTransaction(queryable);

@@ -38,7 +38,7 @@ import {
 } from 'lucide-react';
 import { useI18n } from '@/lib/hooks/use-i18n';
 import { useTheme } from '@/lib/hooks/use-theme';
-import { supportedLocales } from '@/lib/i18n';
+import { enabledLocales, supportedLocales } from '@/lib/i18n';
 import { useBrand } from '@/lib/brand/brand-context';
 import { useUserProfileStore } from '@/lib/store/user-profile';
 import { UserProfileCard } from '@/components/user-profile';
@@ -470,7 +470,7 @@ function AccountMenu({
               collisionPadding={8}
               className="ws-scroll max-h-(--radix-dropdown-menu-content-available-height) min-w-[160px] overflow-y-auto"
             >
-              {supportedLocales.map((l) => (
+              {enabledLocales.map((l) => (
                 <DropdownMenuItem
                   key={l.code}
                   {...HOLD_FOCUS}
@@ -653,7 +653,12 @@ function AboutDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent data-testid="workspace-about" className="sm:max-w-[400px]">
         <div className="flex flex-col items-center gap-3 px-2 pb-1 pt-3 text-center">
-          <img src={brand.logoSrc} alt="" aria-hidden="true" className="h-9 w-auto" />
+          <img
+            src={brand.logoSrc}
+            alt=""
+            aria-hidden="true"
+            className="h-9 w-auto dark:invert dark:hue-rotate-180 dark:brightness-110"
+          />
           <DialogTitle className="sr-only">{t('workspace.account.about')}</DialogTitle>
           <p className="text-sm text-muted-foreground">{t('home.slogan')}</p>
           <DialogDescription className="text-[13px] leading-relaxed text-foreground/80">

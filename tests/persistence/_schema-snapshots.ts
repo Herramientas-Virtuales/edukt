@@ -334,6 +334,19 @@ ALTER TABLE owner_material DROP COLUMN IF EXISTS asset_id;
     ].join(';\n'),
   ],
   [
+    'folder-appearance',
+    `
+CREATE TABLE IF NOT EXISTS folder_appearance (
+  owner_id TEXT NOT NULL,
+  folder_id TEXT NOT NULL,
+  theme TEXT NOT NULL,
+  icon TEXT NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (owner_id, folder_id)
+)
+`,
+  ],
+  [
     'agent-session',
     `
 CREATE TABLE IF NOT EXISTS agent_sessions (

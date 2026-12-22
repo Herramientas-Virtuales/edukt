@@ -76,6 +76,10 @@ it.each([false, true])(
         ),
       ),
     );
+    // The composer lives in the create-course dialog on the desktop layout.
+    await act(async () => {
+      document.querySelector<HTMLButtonElement>('[data-testid="home-create-open"]')!.click();
+    });
     const input = document.querySelector<HTMLTextAreaElement>('[data-testid="home-requirement"]')!;
     expect(input).not.toBeNull();
     await act(async () => {
@@ -95,7 +99,9 @@ it.each([false, true])(
     const pill = document.querySelector('button[aria-label*=" / "]');
     if (configured) expect(pill?.getAttribute('aria-label')).toBe('Acme / acme-large');
     else expect(pill).toBeNull();
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(
+      document.querySelector('[role="dialog"]:not([data-testid="home-create-dialog"])'),
+    ).toBeNull();
     expect(toastError).not.toHaveBeenCalled();
     expect(toastSuccess).not.toHaveBeenCalled();
   },

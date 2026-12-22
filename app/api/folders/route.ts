@@ -31,6 +31,8 @@ import { withRequestOwner } from '@/lib/server/identity/with-owner';
 import { ownerWriteErrorResponse } from '@/lib/persistence/owner-merges';
 import { folderNameErrorResponse } from '@/lib/server/folder-name-errors';
 import { createFolderForOwner, listFoldersForOwner } from '@/lib/server/folder-persistence';
+import { parseFolderAppearance, type FolderAppearance } from '@/lib/folder-appearance';
+import { appearancesForOwner, setAppearanceForOwner } from '@/lib/server/folder-appearance';
 import { validateFolderName } from '@/lib/utils/folder-name-validation';
 
 export const runtime = 'nodejs';
@@ -41,8 +43,8 @@ export const runtime = 'nodejs';
  * partitioned by `owner_id`, which is exactly the reference's `user_key`, so
  * the request owner IS the folder's user key.
  */
-function folderResponse(folder: DocumentFolder, userKey: string) {
-  return { ...folder, userKey };
+function folderResponse(folder: DocumentFolder, userKey: string, appearance?: FolderAppearance) {
+  return { ...folder, userKey, ...appearance };
 }
 
 /** The reference's error envelope: `{ error: { code, message } }`. */
@@ -58,8 +60,13 @@ export async function GET(req: NextRequest) {
     try {
       const store = (await getOwnerScopedDocumentStore(ownerId)) as unknown as DocumentFolderStore;
       const folders = await listFoldersForOwner(store);
+      const appearances = await appearancesForOwner(ownerId);
       return ownerJson(
-        { folders: folders.map((folder) => folderResponse(folder, ownerId)) },
+        {
+          folders: folders.map((folder) =>
+            folderResponse(folder, ownerId, appearances.get(folder.id)),
+          ),
+        },
         200,
         responseHeaders,
       );
@@ -70,7 +77,7 @@ export async function GET(req: NextRequest) {
   });
 }
 
-// POST /api/folders — create a folder { name }.
+// POST /api/folders — create a folder { name, theme?, icon? }.
 //
 // Validation happens before owner resolution, like the stage routes: a
 // malformed body must not mint an anonymous cookie partition for a request
@@ -98,11 +105,25 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const look = parseFolderAppearance(body);
+  if (!look.ok) {
+    return jsonError(
+      400,
+      'FOLDER_APPEARANCE_INVALID',
+      'theme and icon must both be set, from the allowed values',
+    );
+  }
+
   return withRequestOwner(req, async ({ ownerId }, responseHeaders) => {
     try {
       const store = (await getOwnerScopedDocumentStore(ownerId)) as unknown as DocumentFolderStore;
       const { folder } = await createFolderForOwner(store, trimmed, { reuseExisting: false });
-      return ownerJson({ folder: folderResponse(folder, ownerId) }, 200, responseHeaders);
+      if (look.appearance) await setAppearanceForOwner(ownerId, folder.id, look.appearance);
+      return ownerJson(
+        { folder: folderResponse(folder, ownerId, look.appearance) },
+        200,
+        responseHeaders,
+      );
     } catch (error) {
       const claimed = ownerWriteErrorResponse(error, responseHeaders);
       if (claimed) return claimed;

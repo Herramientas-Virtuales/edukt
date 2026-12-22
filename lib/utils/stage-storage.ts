@@ -81,6 +81,7 @@ import {
 } from '@/lib/media/media-task-resolution';
 import { slideMediaReferenceSlots } from '@/lib/media/slide-media-slots';
 import { omitUndefinedObjectMembers } from '@/lib/persistence/plain-json';
+import { isFolderIcon, isFolderTheme, type FolderAppearance } from '@/lib/folder-appearance';
 
 const log = createLogger('StageStorage');
 
@@ -1437,6 +1438,8 @@ function toFolderRecord(folder: FolderRecord): FolderRecord {
     order: folder.order,
     createdAt: folder.createdAt,
     updatedAt: folder.updatedAt,
+    ...(isFolderTheme(folder.theme) ? { theme: folder.theme } : {}),
+    ...(isFolderIcon(folder.icon) ? { icon: folder.icon } : {}),
   };
 }
 
@@ -1460,11 +1463,14 @@ export async function listFolders(): Promise<FolderRecord[]> {
  * count limit inside its owner-scoped transaction; its refusals map onto
  * `FolderNameError`.
  */
-export async function createFolder(name: string): Promise<FolderRecord> {
+export async function createFolder(
+  name: string,
+  appearance?: FolderAppearance,
+): Promise<FolderRecord> {
   const res = await fetch('/api/folders', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ name }),
+    body: JSON.stringify({ name, ...appearance }),
   });
   const body = (await res.json().catch(() => null)) as FolderRouteBody | null;
   if (!res.ok) throw folderRouteError(body);
@@ -1475,12 +1481,19 @@ export async function createFolder(name: string): Promise<FolderRecord> {
   return toFolderRecord(body.folder);
 }
 
-/** Rename a folder (`PATCH /api/folders/:id`); refusals map onto `FolderNameError`. */
-export async function renameFolder(id: string, name: string): Promise<void> {
+/**
+ * Rename a folder and/or change its colour and icon (`PATCH /api/folders/:id`);
+ * refusals map onto `FolderNameError`.
+ */
+export async function renameFolder(
+  id: string,
+  name: string,
+  appearance?: FolderAppearance,
+): Promise<void> {
   const res = await fetch(`/api/folders/${encodeURIComponent(id)}`, {
     method: 'PATCH',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ name }),
+    body: JSON.stringify({ name, ...appearance }),
   });
   if (!res.ok) {
     throw folderRouteError((await res.json().catch(() => null)) as FolderRouteBody | null);

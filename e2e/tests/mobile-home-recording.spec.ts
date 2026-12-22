@@ -34,7 +34,8 @@ test.describe('active phone microphone', () => {
           return stream;
         };
       });
-      await page.goto('/');
+      await page.goto('/app');
+      await page.getByTestId('home-create-open').click();
       const mic = page.locator('.home-speech');
       await mic.click();
       await page.waitForFunction(
@@ -44,7 +45,6 @@ test.describe('active phone microphone', () => {
       await expect(mic).toHaveAttribute('data-state', 'active');
       if (action === 'typing') await page.getByTestId('home-requirement').fill('Learn waves');
       else {
-        await page.getByTestId('home-options-open').click();
         await page.getByRole('button', { name: 'Learn Python from scratch', exact: true }).click();
       }
       await expect(mic).toBeVisible();
@@ -52,7 +52,7 @@ test.describe('active phone microphone', () => {
       expect(uploads).toBe(0);
       await mic.click();
       await expect(page.getByTestId('home-requirement')).toHaveValue(/spoken words$/);
-      await expect(mic).not.toBeVisible();
+      await expect(mic).not.toHaveAccessibleName('Stop recording');
       await expect
         .poll(() =>
           page.evaluate(() =>

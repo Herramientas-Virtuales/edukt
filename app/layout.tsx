@@ -53,12 +53,13 @@ const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem('theme');if(t==='dark'
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: '#245fe8',
 };
 
 export const metadata: Metadata = {
-  title: 'OpenMAIC',
+  title: 'edukt',
   description:
-    'The open-source AI interactive classroom. Upload a PDF to instantly generate an immersive, multi-agent learning experience.',
+    'edukt — plataforma de educación superior con aulas interactivas impulsadas por IA. Sube un PDF y genera al instante una experiencia de aprendizaje inmersiva.',
 };
 
 export default async function RootLayout({

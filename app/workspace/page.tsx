@@ -33,11 +33,12 @@
 import { redirect } from 'next/navigation';
 import { isWorkbenchEntryEnabled } from '@/lib/workbench/entry-gate';
 import { WorkspaceEntry } from '@/components/workbench/WorkspaceEntry';
+import { APP_HOME_HREF } from '@/lib/brand/routes';
 
 export const dynamic = 'force-dynamic';
 
 export default function WorkspacePage() {
-  if (!isWorkbenchEntryEnabled()) redirect('/');
+  if (!isWorkbenchEntryEnabled()) redirect(APP_HOME_HREF);
 
   return <WorkspaceEntry />;
 }

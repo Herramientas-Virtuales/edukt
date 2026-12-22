@@ -23,21 +23,29 @@ import { withRequestOwner } from '@/lib/server/identity/with-owner';
 import { ownerWriteErrorResponse } from '@/lib/persistence/owner-merges';
 import { folderNameErrorResponse } from '@/lib/server/folder-name-errors';
 import { validateFolderName } from '@/lib/utils/folder-name-validation';
+import { parseFolderAppearance, type FolderAppearance } from '@/lib/folder-appearance';
+import {
+  appearancesForOwner,
+  clearAppearanceForOwner,
+  setAppearanceForOwner,
+} from '@/lib/server/folder-appearance';
 
 export const runtime = 'nodejs';
 
 type Params = { params: Promise<{ id: string }> };
 
 /** The wire shape is the reference's `FolderItem`; see `app/api/folders/route.ts`. */
-function folderResponse(folder: DocumentFolder, userKey: string) {
-  return { ...folder, userKey };
+function folderResponse(folder: DocumentFolder, userKey: string, appearance?: FolderAppearance) {
+  return { ...folder, userKey, ...appearance };
 }
 
 function jsonError(status: number, code: string, message: string, headers?: Headers): NextResponse {
   return NextResponse.json({ error: { code, message } }, { status, headers });
 }
 
-// PATCH /api/folders/[id] — rename { name }.
+// PATCH /api/folders/[id] — update { name?, theme?, icon? }. Name and
+// appearance are each optional, but at least one is required; the appearance
+// is both theme and icon or neither.
 export async function PATCH(req: NextRequest, { params }: Params) {
   if (!isServerPersistenceConfigured()) return new Response('Not found', { status: 404 });
 
@@ -47,18 +55,29 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   } catch {
     return jsonError(400, 'INVALID_BODY', 'request body must be JSON');
   }
-  const name = (body as { name?: unknown })?.name;
-  if (typeof name !== 'string') {
-    return jsonError(400, 'FOLDER_NAME_INVALID', 'name must be a string');
-  }
-  const trimmed = name.trim();
-  const check = validateFolderName(trimmed);
-  if (!check.ok) {
+  const look = parseFolderAppearance(body);
+  if (!look.ok) {
     return jsonError(
       400,
-      check.kind === 'empty' ? 'FOLDER_NAME_EMPTY' : 'FOLDER_NAME_TOO_LONG',
-      check.kind === 'empty' ? 'folder name must not be empty' : 'folder name is too long',
+      'FOLDER_APPEARANCE_INVALID',
+      'theme and icon must both be set, from the allowed values',
     );
+  }
+  const rawName = (body as { name?: unknown })?.name;
+  let trimmed: string | undefined;
+  if (rawName !== undefined || !look.appearance) {
+    if (typeof rawName !== 'string') {
+      return jsonError(400, 'FOLDER_NAME_INVALID', 'name must be a string');
+    }
+    trimmed = rawName.trim();
+    const check = validateFolderName(trimmed);
+    if (!check.ok) {
+      return jsonError(
+        400,
+        check.kind === 'empty' ? 'FOLDER_NAME_EMPTY' : 'FOLDER_NAME_TOO_LONG',
+        check.kind === 'empty' ? 'folder name must not be empty' : 'folder name is too long',
+      );
+    }
   }
 
   return withRequestOwner(req, async ({ ownerId }, responseHeaders) => {
@@ -67,23 +86,41 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       const store = (await getOwnerScopedDocumentStore(ownerId)) as unknown as DocumentFolderStore;
       // Excluding itself, same case-insensitive rule as create.
       const existing = await store.listFolders();
-      const clash = existing.some(
-        (folder) => folder.id !== id && folder.name.toLowerCase() === trimmed.toLowerCase(),
-      );
-      if (clash) {
-        return jsonError(
-          409,
-          'FOLDER_NAME_DUPLICATE',
-          'a folder with this name already exists',
-          responseHeaders,
+      // Only a folder this owner has may get a name or an appearance.
+      if (!existing.some((folder) => folder.id === id)) {
+        return jsonError(404, 'FOLDER_NOT_FOUND', 'folder not found', responseHeaders);
+      }
+      if (trimmed !== undefined) {
+        const name = trimmed;
+        const clash = existing.some(
+          (folder) => folder.id !== id && folder.name.toLowerCase() === name.toLowerCase(),
         );
+        if (clash) {
+          return jsonError(
+            409,
+            'FOLDER_NAME_DUPLICATE',
+            'a folder with this name already exists',
+            responseHeaders,
+          );
+        }
       }
 
-      const updated = await store.renameFolder(id, trimmed);
+      const current = existing.find((folder) => folder.id === id)!;
+      const updated =
+        trimmed !== undefined && trimmed !== current.name
+          ? await store.renameFolder(id, trimmed)
+          : current;
       if (!updated) {
         return jsonError(404, 'FOLDER_NOT_FOUND', 'folder not found', responseHeaders);
       }
-      return ownerJson({ folder: folderResponse(updated, ownerId) }, 200, responseHeaders);
+      let appearance = look.appearance;
+      if (appearance) await setAppearanceForOwner(ownerId, id, appearance);
+      else appearance = (await appearancesForOwner(ownerId)).get(id);
+      return ownerJson(
+        { folder: folderResponse(updated, ownerId, appearance) },
+        200,
+        responseHeaders,
+      );
     } catch (error) {
       const claimed = ownerWriteErrorResponse(error, responseHeaders);
       if (claimed) return claimed;
@@ -94,8 +131,8 @@ export async function PATCH(req: NextRequest, { params }: Params) {
         for (const [key, value] of responseHeaders) nameError.headers.append(key, value);
         return nameError;
       }
-      console.error(`[Folders] Failed to rename [owner=${ownerId}, id=${id}]:`, error);
-      return jsonError(500, 'FOLDER_RENAME_FAILED', 'Failed to rename folder', responseHeaders);
+      console.error(`[Folders] Failed to update [owner=${ownerId}, id=${id}]:`, error);
+      return jsonError(500, 'FOLDER_RENAME_FAILED', 'Failed to update folder', responseHeaders);
     }
   });
 }
@@ -115,6 +152,7 @@ export async function DELETE(req: NextRequest, { params }: Params) {
       if (!result) {
         return jsonError(404, 'FOLDER_NOT_FOUND', 'folder not found', responseHeaders);
       }
+      await clearAppearanceForOwner(ownerId, id);
       return ownerJson({ ok: true, removedStageIds: result.removedStageIds }, 200, responseHeaders);
     } catch (error) {
       const claimed = ownerWriteErrorResponse(error, responseHeaders);

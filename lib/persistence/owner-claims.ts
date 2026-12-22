@@ -23,6 +23,7 @@
  * | order | participant       | rows                                                   |
  * |------:|-------------------|--------------------------------------------------------|
  * |   100 | `document-folders`| `document_folders`, `document_stages.folder_id`        |
+ * |   150 | `folder-appearance` | `folder_appearance` (colour and icon follow their folders) |
  * |   200 | `courses`         | `stage_meta` (and the retired `document_stages.owner_id`) |
  * |   300 | `owner-materials` | `material_folders`, `owner_material` (folder conflicts as course folders') |
  * |   400 | `agent-sessions`  | `agent_sessions`, the owner session-event projection   |
@@ -96,6 +97,7 @@ import { resolveClaimLockWaitMs } from './owner-lock-waits';
 import { ownerMaterialQuotaLockKey, reassignMaterialFolders } from './owner-materials';
 import { getServerPersistenceProvider, type ServerPersistenceProvider } from './server-provider';
 import { STAGE_META_OWNERSHIP } from './stage-meta-ownership';
+import { rekeyFolderAppearance } from './folder-appearance';
 import { rekeyWorkspaceModelConfig } from './workspace-model-config';
 
 export interface ClaimParticipant {
@@ -125,6 +127,7 @@ function registry(): RegistryState {
 /** The names core's own participants use; a host participant cannot take one. */
 export const CORE_CLAIM_PARTICIPANTS = [
   'document-folders',
+  'folder-appearance',
   'courses',
   'owner-materials',
   'agent-sessions',
@@ -224,6 +227,12 @@ function coreParticipants(provider: ServerPersistenceProvider): ClaimParticipant
           })
         ).length;
       },
+    },
+    {
+      // Category colour and icon move with the folders (an account's own wins).
+      name: 'folder-appearance',
+      order: 150,
+      rekey: async (tx, from, to) => rekeyFolderAppearance(tx, from, to),
     },
     {
       name: 'courses',
